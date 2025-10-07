@@ -120,7 +120,7 @@ def login():
 
         admin = db.fetch_query("SELECT * FROM Beheerders WHERE email = ?", (email,))
         if admin:
-            if admin[0]['wachtwoord'] == password:  # Simpele wachtwoord check
+            if check_password_hash(admin[0]['wachtwoord'], password):# Simpele wachtwoord check
                 session['user_role'] = 'admin'
                 session['user_id'] = admin[0]['beheerders_id']
                 session.modified = True
@@ -137,7 +137,7 @@ def login():
                 flash('Je account moet eerst goedgekeurd worden door een beheerder.', 'warning')
                 return redirect(url_for('login'))
 
-            if user[0]['wachtwoord'] == password:  # Simpele wachtwoord check
+            if check_password_hash(user[0]['wachtwoord'], password):  # Simpele wachtwoord check
                 session['user_role'] = 'ervaringsdeskundige'
                 session['user_id'] = user[0]['ervaringsdeskundige_id']
                 session.modified = True
