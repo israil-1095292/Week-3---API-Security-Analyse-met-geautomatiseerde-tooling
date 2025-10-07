@@ -1,0 +1,56 @@
+<div class="container mt-4">
+    <h1>Welkom {{ ervaringsdeskundige.voornaam }}!</h1>
+    
+    <!-- Kleur aanpassen sectie -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Achtergrondkleur aanpassen</h5>
+            <div class="form-group">
+                <input type="color" id="colorPicker" class="form-control form-control-color" value="#ffffff">
+            </div>
+        </div>
+    </div>
+
+    <!-- Rest van de dashboard content -->
+    <div class="row">
+
+<script>
+// Laad de opgeslagen kleur wanneer de pagina wordt geladen
+document.addEventListener('DOMContentLoaded', function() {
+    // Haal de opgeslagen kleur op van de server
+    fetch('/api/get-color')
+        .then(antwoord => antwoord.json())
+        .then(data => {
+            if (data.color) {
+                document.body.style.backgroundColor = data.color;
+                document.getElementById('colorPicker').value = data.color;
+            }
+        })
+        .catch(fout => console.error('Er is een fout opgetreden:', fout));
+
+    // Luister naar veranderingen in de kleurenkiezer
+    const kleurKiezer = document.getElementById('colorPicker');
+    kleurKiezer.addEventListener('change', function(e) {
+        const nieuweKleur = e.target.value;
+        
+        // Pas de achtergrondkleur direct aan
+        document.body.style.backgroundColor = nieuweKleur;
+        
+        // Sla de nieuwe kleur op in de database
+        fetch('/api/update-color', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ color: nieuweKleur })
+        })
+        .then(antwoord => antwoord.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Er is een fout opgetreden:', data.error);
+            }
+        })
+        .catch(fout => console.error('Er is een fout opgetreden:', fout));
+    });
+});
+</script> 

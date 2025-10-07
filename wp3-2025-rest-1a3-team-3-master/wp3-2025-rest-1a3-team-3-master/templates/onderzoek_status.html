@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onderzoek Status</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/onderzoek_status.css') }}">
+</head>
+<body>
+
+    <h2 class="title">Onderzoek Status</h2>
+
+    <!-- Invoerveld voor de API Key -->
+  <div class="center-container">
+    <label for="apiKey">Voer je API-sleutel in:</label>
+    <input type="text" id="apiKey" placeholder="API-sleutel">
+    <button id="checkStatus">Bekijk Status</button>
+</div>
+
+
+    <!-- Container voor de resultaten -->
+    <div id="statusContainer">
+        <!-- Dit is waar de onderzoek resultaten komen -->
+    </div>
+
+    <div id="noResults" class="no-results" style="display: none;">
+        Geen onderzoeken gevonden.
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        Bezig met laden...
+    </div>
+
+    <script src="{{ url_for('static', filename='js/onderzoek_status.js') }}"></script>
+
+</body>
+</html>

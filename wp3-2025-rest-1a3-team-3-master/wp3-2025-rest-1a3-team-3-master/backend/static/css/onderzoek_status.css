@@ -1,0 +1,111 @@
+/* Container voor centreren */
+.center-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.title{
+    text-align: center;
+}
+/* Stijl voor het invoerveld */
+#apiKey {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #007bff;
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    transition: all 0.3s ease-in-out;
+    box-shadow: inset 0px 2px 5px rgba(0, 0, 0, 0.1);
+    background-color: white;
+}
+
+#apiKey:focus {
+    border-color: #0056b3;
+    box-shadow: 0px 0px 10px rgba(0, 91, 187, 0.3);
+}
+
+/* Stijl voor de knop */
+#checkStatus {
+    margin-top: 12px;
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    width: 100%;
+}
+
+#checkStatus:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+#checkStatus:active {
+    transform: scale(1);
+}
+/* Stijl voor onderzoek items */
+.onderzoek-item {
+    background-color: white;
+    border: 2px solid #007bff;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.onderzoek-item:hover {
+    transform: scale(1.02);
+    box-shadow: 0px 6px 12px rgba(0, 91, 187, 0.3);
+}
+
+/* Titels en tekst */
+.onderzoek-item h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #007bff;
+}
+
+.onderzoek-item p {
+    margin: 5px 0 0;
+    color: #555;
+    font-size: 14px;
+}
+
+/* Geen resultaten melding */
+.no-results {
+    color: #d9534f;
+    font-size: 18px;
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+/* Laadmelding */
+.loading {
+    text-align: center;
+    color: #5bc0de;
+    font-size: 18px;
+    margin-top: 20px;
+    font-weight: bold;
+}

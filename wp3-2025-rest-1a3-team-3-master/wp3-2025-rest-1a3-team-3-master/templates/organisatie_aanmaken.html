@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Nieuwe organisatie registreren</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="naam" class="form-label">Naam organisatie</label>
+                            <input type="text" class="form-control" id="naam" name="naam" required>
+                            <div class="invalid-feedback">
+                                Vul een naam in voor de organisatie.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="type" class="form-label">Type organisatie</label>
+                            <select class="form-select" id="type" name="type" required>
+                                <option value="">Selecteer een type</option>
+                                <option value="commercieel">Commercieel</option>
+                                <option value="non-profit">Non-profit</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Selecteer een type organisatie.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="website" class="form-label">Website</label>
+                            <input type="url" class="form-control" id="website" name="website" pattern="https?://.+">
+                            <div class="invalid-feedback">
+                                Vul een geldig website adres in (begin met http:// of https://).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contactpersoon" class="form-label">Contactpersoon</label>
+                            <input type="text" class="form-control" id="contactpersoon" name="contactpersoon" required>
+                            <div class="invalid-feedback">
+                                Vul een contactpersoon in.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-mailadres</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="invalid-feedback">
+                                Vul een geldig e-mailadres in.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="telefoonnummer" class="form-label">Telefoonnummer</label>
+                            <input type="tel" class="form-control" id="telefoonnummer" name="telefoonnummer" 
+                                   pattern="[0-9\s\-\(\)\+]+" title="Gebruik alleen cijfers, spaties, -, (, ) en +">
+                            <div class="invalid-feedback">
+                                Vul een geldig telefoonnummer in.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Registreren</button>
+                            <a href="{{ url_for('organisatie_dashboard') }}" class="btn btn-secondary">Annuleren</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validatie
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %} 

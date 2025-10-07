@@ -1,0 +1,87 @@
+
+body{
+    height: 100vh;
+    font-size: 23px !important;
+}
+.container__home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 50vh;
+    background-color: white;
+    max-width: 540px;
+    margin: 0 auto;
+    margin-top: 70px;
+
+}
+body{
+    background-color: #F0F2F5 !important;
+    color: #041f74 !important;
+}
+
+.button {
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 0 22px;
+        align-items: center;
+        display: inline-flex;
+        min-height: 40px;
+        border: none;
+        background-color: #4ad866;
+        color: white;
+        width: 100%;
+        justify-content: center;
+        transition: 0.2s ease-in-out;
+}
+.button:hover{
+    background: linear-gradient(to right, #2b50ec, #1b2d83);
+    /*background-color: #1b2d83*/
+;
+
+}
+
+img{
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 40px;
+}
+
+.title__home{
+    margin-bottom: 30px;
+}
+
+.svg_login{
+    position: absolute;
+    margin-bottom: 434px;
+}
+
+input{
+    width: 100%;
+}
+
+.button-login{
+  background-color: #fe7d01;
+    color: #1a2e83;
+    font-weight: 800;
+    text-align: center;
+}
+
+.organism--content-header {
+    position: relative;
+    -webkit-transform: translateY(-.1rem);
+    transform: translateY(-.1rem);
+    padding: 2.5rem 0 8.5rem 0;
+    background-color: #2b50ec;
+    -webkit-clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+    background-image: linear-gradient(365deg, #fff 10%, rgba(255, 255, 255, 0) 10.2%), linear-gradient(345deg, #1fc396 12%, rgba(255, 255, 255, 0) 12.2%);
+    -webkit-filter: drop-shadow(0 0 1px rgba(0, 0, 0, .1));
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, .1));
+}
+
+input:focus, button:focus {
+    outline: 2px solid #005a9c;
+}

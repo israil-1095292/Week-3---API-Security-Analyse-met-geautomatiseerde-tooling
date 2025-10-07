@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Organisatie Details</h2>
+    
+    <div class="row">
+        <!-- Linker kolom met organisatie details -->
+        <div class="col-md-5">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ organisatie.naam }}</h5>
+                    <p class="card-text">
+                        <strong>Type:</strong> {{ organisatie.type }}<br>
+                        <strong>Website:</strong> <a href="{{ organisatie.website }}" target="_blank">{{ organisatie.website }}</a><br>
+                        <strong>Contactpersoon:</strong> {{ organisatie.contactpersoon }}<br>
+                        <strong>Email:</strong> {{ organisatie.email }}<br>
+                        <strong>Telefoonnummer:</strong> {{ organisatie.telefoonnummer }}<br>
+                        <strong>Status:</strong> 
+                        <span class="badge {% if organisatie.status == 'goedgekeurd' %}bg-success{% else %}bg-warning{% endif %}">
+                            {{ organisatie.status }}
+                        </span><br>
+                        <strong>API Key:</strong> <code>{{ organisatie.api_key }}</code>
+                    </p>
+                    <div class="mt-3">
+                        {% if organisatie.status == 'nieuw' %}
+                        <button class="btn btn-success" onclick="goedkeuren({{ organisatie.organisatie_id }})">Goedkeuren</button>
+                        <button class="btn btn-danger" onclick="afkeuren({{ organisatie.organisatie_id }})">Afkeuren</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('organisatie_dashboard') }}" class="btn btn-secondary">Terug naar Dashboard</a>
+        </div>
+
+        <!-- Rechter kolom met onderzoeken tabel -->
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Onderzoeken van deze organisatie</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Titel</th>
+                                    <th>Status</th>
+                                    <th>Datum van</th>
+                                    <th>Datum tot</th>
+                                    <th>Beloning</th>
+                                    <th>Type</th>
+                                    <th>Doelgroep</th>
+                                    <th>Inschrijvingen</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for onderzoek in onderzoeken %}
+                                <tr>
+                                    <td>{{ onderzoek.titel }}</td>
+                                    <td>
+                                        <span class="badge {% if onderzoek.status == 'goedgekeurd' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ onderzoek.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ onderzoek.datum_vanaf }}</td>
+                                    <td>{{ onderzoek.datum_tot }}</td>
+                                    <td>{{ onderzoek.beloning }}</td>
+                                    <td>{{ onderzoek.type_onderzoek }}</td>
+                                    <td>{{ onderzoek.doelgroep }}</td>
+                                    <td>
+                                        <small>
+                                            Totaal: {{ onderzoek.aantal_inschrijvingen }}<br>
+                                            <span class="text-success">Goedgekeurd: {{ onderzoek.aantal_goedgekeurd }}</span><br>
+                                            <span class="text-danger">Afgekeurd: {{ onderzoek.aantal_afgekeurd }}</span>
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function goedkeuren(organisatieId) {
+    if (confirm('Weet je zeker dat je deze organisatie wilt goedkeuren?')) {
+        fetch(`/organisatie-goedkeuren/${organisatieId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert('Er is een fout opgetreden bij het goedkeuren van de organisatie.');
+            }
+        });
+    }
+}
+
+function afkeuren(organisatieId) {
+    if (confirm('Weet je zeker dat je deze organisatie wilt afkeuren? Dit kan niet ongedaan worden gemaakt.')) {
+        fetch(`/organisatie-afkeuren/${organisatieId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert('Er is een fout opgetreden bij het afkeuren van de organisatie.');
+            }
+        });
+    }
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="../static/css/homepage.css">
+    <link rel="stylesheet" href="../static/css/navbar.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</head>
+<body>
+{% include 'navbar.html' %}
+
+{% if rol == 'admin' %}
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <p class="text-muted">Welkom terug!</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card border-primary h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Openstaande Inschrijvingen</h5>
+                        <p class="display-4">{{ aantal_openstaand }}</p>
+                        <p class="text-muted">Inschrijvingen die op goedkeuring wachten</p>
+                        <a href="/beheerder-dashboard" class="btn btn-primary">Bekijk inschrijvingen</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Actieve Onderzoeken</h5>
+                        <p class="display-4">{{ aantal_actief }}</p>
+                        <p class="text-muted">Lopende onderzoeken</p>
+                        <a href="/organisatie-dashboard" class="btn btn-success">Bekijk onderzoeken</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-info h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Nieuwe Aanmeldingen</h5>
+                        <p class="display-4">{{ aantal_nieuw }}</p>
+                        <p class="text-muted">Gebruikers die wachten op goedkeuring</p>
+                        <a href="/beheerder-dashboard" class="btn btn-info text-white">Bekijk aanmeldingen</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Recente Inschrijvingen</h5>
+                        <a href="/beheerder-dashboard" class="btn btn-sm btn-primary">Bekijk alles</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recente_inschrijvingen %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Onderzoek</th>
+                                        <th scope="col">Deelnemer</th>
+                                        <th scope="col" class="text-center">Status</th>
+                                        <th scope="col" class="text-center">Actie</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inschrijving in recente_inschrijvingen %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ inschrijving.onderzoek_titel }}</strong>
+                                        </td>
+                                        <td>
+                                            <div>{{ inschrijving.voornaam }} {{ inschrijving.achternaam }}</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning">Wacht op goedkeuring</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <form action="{{ url_for('inschrijving_goedkeuren', onderzoek_id=inschrijving.onderzoek_id, ervaringsdeskundige_id=inschrijving.ervaringsdeskundige_id) }}" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-success me-1" title="Goedkeuren">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                                <form action="{{ url_for('inschrijving_afkeuren', onderzoek_id=inschrijving.onderzoek_id, ervaringsdeskundige_id=inschrijving.ervaringsdeskundige_id) }}" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Afkeuren">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">Geen nieuwe inschrijvingen gevonden.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Snelle Links</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <a href="/user_dashboard" class="btn btn-outline-primary mb-2">
+                                        <i class="fas fa-users me-2"></i>Gebruikersbeheer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <a href="/organisatie-dashboard" class="btn btn-outline-success mb-2">
+                                        <i class="fas fa-building me-2"></i>Organisaties
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <a href="/beheerder-dashboard" class="btn btn-outline-info mb-2">
+                                        <i class="fas fa-clipboard-list me-2"></i>Inschrijvingen
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <a href="/onderzoek-status" class="btn btn-outline-warning mb-2">
+                                        <i class="fas fa-chart-line me-2"></i>Onderzoek Status
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% elif rol == 'ervaringsdeskundige' %}
+    <h2 class="text-center mt-5">Welkom ervaringsdeskundige</h2>
+    
+    <!-- Kleur aanpassen sectie -->
+    <div class="container mt-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Achtergrondkleur aanpassen</h5>
+                <div class="form-group">
+                    <input type="color" id="colorPicker" class="form-control form-control-color" value="#ffffff">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="beschikbaar-tab" data-bs-toggle="tab" data-bs-target="#beschikbaar" type="button" role="tab">
+                    Beschikbare onderzoeken
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="inschrijvingen-tab" data-bs-toggle="tab" data-bs-target="#inschrijvingen" type="button" role="tab">
+                    Mijn inschrijvingen
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <!-- Beschikbare onderzoeken tab -->
+            <div class="tab-pane fade show active" id="beschikbaar" role="tabpanel">
+                <!-- Filter sectie -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Filter op beperkingen</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Fysieke beperkingen</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Artritis" id="artritis">
+                                    <label class="form-check-label" for="artritis">Artritis</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Fibromyalgie" id="fibromyalgie">
+                                    <label class="form-check-label" for="fibromyalgie">Fibromyalgie</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Reuma" id="reuma">
+                                    <label class="form-check-label" for="reuma">Reuma</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Verminderde handvaardigheid" id="handvaardigheid">
+                                    <label class="form-check-label" for="handvaardigheid">Verminderde handvaardigheid</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Spierdystrofie" id="spierdystrofie">
+                                    <label class="form-check-label" for="spierdystrofie">Spierdystrofie</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="RSI" id="rsi">
+                                    <label class="form-check-label" for="rsi">RSI</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Cognitieve / neurologische beperkingen</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="ADHD" id="adhd">
+                                    <label class="form-check-label" for="adhd">ADHD</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Autisme" id="autisme">
+                                    <label class="form-check-label" for="autisme">Autisme</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Dyslexie" id="dyslexie">
+                                    <label class="form-check-label" for="dyslexie">Dyslexie</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Dyscalculie" id="dyscalculie">
+                                    <label class="form-check-label" for="dyscalculie">Dyscalculie</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Leerstoornis" id="leerstoornis">
+                                    <label class="form-check-label" for="leerstoornis">Leerstoornis</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="NAH" id="nah">
+                                    <label class="form-check-label" for="nah">NAH</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Epilepsie" id="epilepsie">
+                                    <label class="form-check-label" for="epilepsie">Epilepsie</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <h6>Zintuiglijke beperkingen</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Slechtziend" id="slechtziend">
+                                    <label class="form-check-label" for="slechtziend">Slechtziend</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Blind" id="blind">
+                                    <label class="form-check-label" for="blind">Blind</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Slechthorend" id="slechthorend">
+                                    <label class="form-check-label" for="slechthorend">Slechthorend</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Doof" id="doof">
+                                    <label class="form-check-label" for="doof">Doof</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input beperking-filter" type="checkbox" value="Doofblind" id="doofblind">
+                                    <label class="form-check-label" for="doofblind">Doofblind</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    {% for onderzoek in onderzoeken %}
+                    <div class="col-md-6 onderzoek-card" data-beperkingen="{{ onderzoek.beperkingen }}">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ onderzoek.titel }}</h5>
+                                <p class="card-text">{{ onderzoek.beschrijving }}</p>
+                                <p><strong>Beperkingen:</strong> {{ onderzoek.beperkingen }}</p>
+                                <a href="{{ url_for('onderzoek_details', onderzoek_id=onderzoek.onderzoek_id) }}" class="btn btn-primary">Bekijk details</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p>Geen beschikbare onderzoeken gevonden.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Mijn inschrijvingen tab -->
+            <div class="tab-pane fade" id="inschrijvingen" role="tabpanel">
+                <div class="row mt-3">
+                    {% for onderzoek in ingeschreven_onderzoeken %}
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ onderzoek.titel }}</h5>
+                                <p class="card-text">{{ onderzoek.beschrijving }}</p>
+                                <p><strong>Status:</strong> 
+                                    {% if onderzoek.goedgekeurd == 1 %}
+                                        <span class="badge bg-success">Goedgekeurd</span>
+                                    {% elif onderzoek.goedgekeurd == 0 %}
+                                        <span class="badge bg-warning">In afwachting</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Afgekeurd</span>
+                                    {% endif %}
+                                </p>
+                                <a href="{{ url_for('onderzoek_details', onderzoek_id=onderzoek.onderzoek_id) }}" class="btn btn-primary">Bekijk details</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p>Je hebt nog geen inschrijvingen.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Laad de opgeslagen kleur
+            fetch('/api/kleurvoorkeur')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.kleur) {
+                        document.body.style.backgroundColor = data.kleur;
+                        document.getElementById('colorPicker').value = data.kleur;
+                    }
+                })
+                .catch(error => console.error('Fout bij ophalen kleur:', error));
+
+            // Luister naar veranderingen in de kleurenkiezer
+            const colorPicker = document.getElementById('colorPicker');
+            colorPicker.addEventListener('change', function(e) {
+                const nieuweKleur = e.target.value;
+                
+                // Pas de achtergrondkleur direct aan
+                document.body.style.backgroundColor = nieuweKleur;
+                
+                // Sla de nieuwe kleur op
+                fetch('/api/kleurvoorkeur', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ kleur: nieuweKleur })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Fout bij opslaan kleur:', data.error);
+                    }
+                })
+                .catch(error => console.error('Fout bij opslaan kleur:', error));
+            });
+
+            // Bestaande filter code
+            const filterCheckboxes = document.querySelectorAll('.beperking-filter');
+            const onderzoekCards = document.querySelectorAll('.onderzoek-card');
+
+            function filterOnderzoeken() {
+                const selectedBeperkingen = Array.from(filterCheckboxes)
+                    .filter(cb => cb.checked)
+                    .map(cb => cb.value);
+
+                onderzoekCards.forEach(card => {
+                    const beperkingen = card.dataset.beperkingen.split(', ');
+                    const matches = selectedBeperkingen.length === 0 || 
+                                  selectedBeperkingen.some(beperking => beperkingen.includes(beperking));
+                    card.style.display = matches ? 'block' : 'none';
+                });
+            }
+
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', filterOnderzoeken);
+            });
+        });
+    </script>
+
+{% else %}
+    <p>Je bent niet ingelogd. <a href="{{ url_for('login') }}">Log hier in</a></p>
+{% endif %}
+
+</body>
+</html>

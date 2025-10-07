@@ -1,0 +1,31 @@
+
+
+.table th, .table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.col-md-6 {
+    flex: 1;
+}
+
+.table .btn {
+    margin: 5px;
+}
+
+.table-user{
+margin-left: 350px}
+
+  .container-centered {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+        }

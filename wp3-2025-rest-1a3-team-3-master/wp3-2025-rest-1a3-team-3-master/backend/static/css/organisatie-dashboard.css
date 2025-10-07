@@ -1,0 +1,65 @@
+body {
+    background-color: #f8f9fa;
+    font-family: Arial, sans-serif;
+}
+
+h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+h3 {
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: #007bff;
+}
+
+.list-group-item {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.list-group-item h4 {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+}
+
+.list-group-item p {
+    font-size: 1rem;
+    margin: 5px 0;
+}
+
+#loading {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+#apiKey {
+    max-width: 350px;
+}
+
+#saveApiKey {
+    font-size: 1.1rem;
+    padding: 8px 20px;
+}
+
+.alert {
+    font-size: 1rem;
+    padding: 10px;
+}
+
+/* Responsive: */
+@media (max-width: 768px) {
+    .row {
+        flex-direction: column;
+    }
+
+    .col-md-5 {
+        margin-bottom: 20px;
+    }
+
+    #apiKey {
+        max-width: 100%;
+    }
+}

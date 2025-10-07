@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onderzoeken Overzicht</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+{% include 'navbar.html' %}
+<div class="container mt-4">
+
+
+    <h1>Onderzoeken Overzicht</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titel</th>
+                <th>Status</th>
+                <th>Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for onderzoek in onderzoeken %}
+            <tr>
+                <td>{{ onderzoek.onderzoek_id }}</td>
+                <td>{{ onderzoek.titel }}</td>
+                <td>{{ onderzoek.status }}</td>
+                <td>
+                    <a href="{{ url_for('onderzoek_bewerken', id=onderzoek.onderzoek_id) }}" class="btn btn-warning btn-sm">Bewerken</a>
+                    <form action="{{ url_for('onderzoek_verwijderen', id=onderzoek.onderzoek_id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Weet je zeker dat je dit onderzoek wilt verwijderen?')">Verwijderen</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

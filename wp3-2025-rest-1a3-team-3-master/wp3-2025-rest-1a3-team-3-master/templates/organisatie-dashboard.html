@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-primary text-center mb-4">Organisatie Dashboard</h2>
+
+    <!-- API Key invoeren -->
+    <div class="text-center my-4">
+        <label for="apiKey" class="form-label">Voer je API-sleutel in:</label>
+        <input type="text" id="apiKey" class="form-control d-inline-block w-auto" placeholder="API-sleutel"
+               value="{{ session.get('api_key', '') }}">
+        <button id="saveApiKey" class="btn btn-primary">Opslaan</button>
+    </div>
+
+    <div id="loading" class="text-center text-warning" style="display: none;">Bezig met laden...</div>
+
+    <!-- Enkele div voor inschrijvingen en status -->
+    <div class="d-flex justify-content-center align-items-start mt-4">
+        <!-- Inschrijvingen -->
+        <div class="card mx-2" style="width: 18rem;">
+            <div class="card-body">
+                <h3 class="card-title">Onderzoek Inschrijvingen</h3>
+                <div class="list-group" id="inschrijvingenContainer"></div>
+                <div id="noInschrijvingen" class="alert alert-warning mt-3" style="display: none;">Geen inschrijvingen gevonden.</div>
+            </div>
+        </div>
+
+        <!-- Onderzoek Status -->
+        <div class="card mx-2" style="width: 18rem;">
+            <div class="card-body">
+                <h3 class="card-title">Onderzoek Status</h3>
+                <div class="list-group" id="statusContainer"></div>
+                <div id="noStatus" class="alert alert-warning mt-3" style="display: none;">Geen onderzoeken gevonden.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organisaties Overview -->
+    <div class="mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Organisaties</h3>
+            <a href="{{ url_for('organisatie_aanmaken') }}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Nieuwe Organisatie
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Naam</th>
+                                <th>Type</th>
+                                <th>Contact</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Acties</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for organisatie in organisaties %}
+                            <tr>
+                                <td>{{ organisatie.naam }}</td>
+                                <td>{{ organisatie.type }}</td>
+                                <td>{{ organisatie.contactpersoon }}</td>
+                                <td>{{ organisatie.email }}</td>
+                                <td>
+                                    <span class="badge {% if organisatie.status == 'goedgekeurd' %}bg-success{% elif organisatie.status == 'afgekeurd' %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ organisatie.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{{ url_for('organisatie_details', organisatie_id=organisatie.organisatie_id) }}" class="btn btn-sm btn-info text-white">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if organisatie.status == 'nieuw' %}
+                                        <button onclick="goedkeuren({{ organisatie.organisatie_id }})" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button onclick="afkeuren({{ organisatie.organisatie_id }})" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Bestaande API key functionaliteit
+document.getElementById('saveApiKey').addEventListener('click', function() {
+    const apiKey = document.getElementById('apiKey').value;
+    localStorage.setItem('apiKey', apiKey);
+    alert('API-sleutel opgeslagen!');
+});
+
+// Laad inschrijvingen
+function loadInschrijvingen() {
+    const apiKey = localStorage.getItem('apiKey');
+    if (!apiKey) {
+        document.getElementById('noInschrijvingen').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('loading').style.display = 'block';
+    fetch(`/api/inschrijvingen?api_key=${apiKey}`)
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('inschrijvingenContainer');
+            container.innerHTML = '';
+            
+            if (data.length === 0) {
+                document.getElementById('noInschrijvingen').style.display = 'block';
+            } else {
+                document.getElementById('noInschrijvingen').style.display = 'none';
+                data.forEach(inschrijving => {
+                    const div = document.createElement('div');
+                    div.className = 'list-group-item';
+                    div.innerHTML = `
+                        <h5>${inschrijving.onderzoek_naam}</h5>
+                        <p>${inschrijving.ervaringsdeskundige_naam}</p>
+                        <p>Status: ${inschrijving.goedgekeurd ? 'Goedgekeurd' : 'In afwachting'}</p>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('noInschrijvingen').style.display = 'block';
+        })
+        .finally(() => {
+            document.getElementById('loading').style.display = 'none';
+        });
+}
+
+// Laad status
+function loadStatus() {
+    const apiKey = localStorage.getItem('apiKey');
+    if (!apiKey) {
+        document.getElementById('noStatus').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('loading').style.display = 'block';
+    fetch(`/api/status?api_key=${apiKey}`)
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('statusContainer');
+            container.innerHTML = '';
+            
+            if (data.length === 0) {
+                document.getElementById('noStatus').style.display = 'block';
+            } else {
+                document.getElementById('noStatus').style.display = 'none';
+                data.forEach(onderzoek => {
+                    const div = document.createElement('div');
+                    div.className = 'list-group-item';
+                    div.innerHTML = `
+                        <h5>${onderzoek.naam}</h5>
+                        <p>Status: ${onderzoek.status}</p>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('noStatus').style.display = 'block';
+        })
+        .finally(() => {
+            document.getElementById('loading').style.display = 'none';
+        });
+}
+
+// Laad data bij het laden van de pagina
+document.addEventListener('DOMContentLoaded', function() {
+    loadInschrijvingen();
+    loadStatus();
+});
+
+// Organisatie beheer functies
+function goedkeuren(organisatieId) {
+    if (confirm('Weet je zeker dat je deze organisatie wilt goedkeuren?')) {
+        fetch(`/organisatie-goedkeuren/${organisatieId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert('Er is een fout opgetreden: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Er is een fout opgetreden bij het goedkeuren van de organisatie.');
+        });
+    }
+}
+
+function afkeuren(organisatieId) {
+    if (confirm('Weet je zeker dat je deze organisatie wilt afkeuren?')) {
+        fetch(`/organisatie-afkeuren/${organisatieId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert('Er is een fout opgetreden: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Er is een fout opgetreden bij het afkeuren van de organisatie.');
+        });
+    }
+}
+</script>
+{% endblock %} 

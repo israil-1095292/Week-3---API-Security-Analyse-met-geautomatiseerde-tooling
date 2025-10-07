@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beheerder Dashboard</title>
+    <link rel="stylesheet" href="../static/css/navbar.css">
+    <link rel="stylesheet" href="../static/css/user-dashboard.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+</head>
+<body>
+
+{% include 'navbar.html' %}
+
+{% block content %}
+<div class="container-centered">
+    <div class="row w-100">
+        <div class="col-md-6 mb-4 table-user">
+            <h3>Ervaringsdeskundigen</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Voornaam</th>
+                        <th>Achternaam</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Acties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ervaringsdeskundige in ervaringsdeskundigen %}
+                    <tr>
+                        <td>{{ ervaringsdeskundige['voornaam'] }}</td>
+                        <td>{{ ervaringsdeskundige['achternaam'] }}</td>
+                        <td>{{ ervaringsdeskundige['email'] }}</td>
+                        <td>{{ ervaringsdeskundige['status'] }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_user', user_id=ervaringsdeskundige['ervaringsdeskundige_id']) }}"
+                                  method="POST">
+                                <button type="submit" class="btn btn-danger">Verwijder</button>
+                            </form>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editUserModal"
+                                    data-id="{{ ervaringsdeskundige['ervaringsdeskundige_id'] }}"
+                                    data-voornaam="{{ ervaringsdeskundige['voornaam'] }}"
+                                    data-achternaam="{{ ervaringsdeskundige['achternaam'] }}"
+                                    data-email="{{ ervaringsdeskundige['email'] }}"
+                                    data-status="{{ ervaringsdeskundige['status'] }}">
+                                Aanpassen
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-6 mb-4 table-user">
+            <h3>Beheerders</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Voornaam</th>
+                        <th>Achternaam</th>
+                        <th>Email</th>
+                        <th>Acties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for beheerder in beheerders %}
+                    <tr>
+                        <td>{{ beheerder['voornaam'] }}</td>
+                        <td>{{ beheerder['achternaam'] }}</td>
+                        <td>{{ beheerder['email'] }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_admin', admin_id=beheerder['beheerders_id']) }}" method="POST">
+                                <button type="submit" class="btn btn-danger">Verwijder</button>
+                            </form>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal"
+                                    data-bs-target="#editAdminModal"
+                                    data-id="{{ beheerder['beheerders_id'] }}"
+                                    data-voornaam="{{ beheerder['voornaam'] }}"
+                                    data-achternaam="{{ beheerder['achternaam'] }}"
+                                    data-email="{{ beheerder['email'] }}">
+                                Aanpassen
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('edit_user') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editUserModalLabel">Bewerk Ervaringsdeskundige</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <input type="hidden" name="user_id" id="user_id">
+                        <label for="voornaam">Voornaam</label>
+                        <input type="text" name="voornaam" id="user_voornaam" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="achternaam">Achternaam</label>
+                        <input type="text" name="achternaam" id="user_achternaam" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="user_email" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select name="status" id="user_status" class="form-control">
+                            <option value="goedgekeurd">Goedgekeurd</option>
+                            <option value="afgekeurd">Afgekeurd</option>
+                            <option value="nieuw">Nieuw</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="submit" class="btn btn-primary">Opslaan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal voor het bewerken van beheerder -->
+<div class="modal fade" id="editAdminModal" tabindex="-1" aria-labelledby="editAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('edit_admin') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editAdminModalLabel">Bewerk Beheerder</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <input type="hidden" name="admin_id" id="admin_id">
+                        <label for="voornaam">Voornaam</label>
+                        <input type="text" name="voornaam" id="admin_voornaam" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="achternaam">Achternaam</label>
+                        <input type="text" name="achternaam" id="admin_achternaam" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="admin_email" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="submit" class="btn btn-primary">Opslaan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    var userModal = document.getElementById('editUserModal');
+    userModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var userId = button.getAttribute('data-id');
+        var voornaam = button.getAttribute('data-voornaam');
+        var achternaam = button.getAttribute('data-achternaam');
+        var email = button.getAttribute('data-email');
+        var status = button.getAttribute('data-status');
+
+        var modalUserId = userModal.querySelector('#user_id');
+        var modalUserVoornaam = userModal.querySelector('#user_voornaam');
+        var modalUserAchternaam = userModal.querySelector('#user_achternaam');
+        var modalUserEmail = userModal.querySelector('#user_email');
+        var modalUserStatus = userModal.querySelector('#user_status');
+
+        modalUserId.value = userId;
+        modalUserVoornaam.value = voornaam;
+        modalUserAchternaam.value = achternaam;
+        modalUserEmail.value = email;
+        modalUserStatus.value = status;
+    });
+
+    var adminModal = document.getElementById('editAdminModal');
+    adminModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var adminId = button.getAttribute('data-id');
+        var voornaam = button.getAttribute('data-voornaam');
+        var achternaam = button.getAttribute('data-achternaam');
+        var email = button.getAttribute('data-email');
+
+        var modalAdminId = adminModal.querySelector('#admin_id');
+        var modalAdminVoornaam = adminModal.querySelector('#admin_voornaam');
+        var modalAdminAchternaam = adminModal.querySelector('#admin_achternaam');
+        var modalAdminEmail = adminModal.querySelector('#admin_email');
+
+        modalAdminId.value = adminId;
+        modalAdminVoornaam.value = voornaam;
+        modalAdminAchternaam.value = achternaam;
+        modalAdminEmail.value = email;
+    });
+</script>
+
+</body>
+</html>

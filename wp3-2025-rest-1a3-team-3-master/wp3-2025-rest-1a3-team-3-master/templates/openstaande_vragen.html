@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Openstaande vragen</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        .scrollable-section {
+            max-height: 500px; /* Pas de hoogte naar wens aan */
+            overflow-y: auto;
+            border: 1px solid #ddd; /* Optioneel: subtiele rand */
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+{% include 'navbar.html' %}
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Openstaande vragen -->
+        <div class="col-md-4">
+            <h2>Openstaande vragen</h2>
+            <div class="list-group scrollable-section">
+                {% for onderzoek in onderzoeken %}
+                <div class="list-group-item d-flex justify-content-between align-items-center"
+                     id="onderzoek-{{ onderzoek.onderzoek_id }}">
+                    <div>
+                        <h5>{{ onderzoek.titel }}</h5>
+                        <p>{{ onderzoek.beschrijving }}</p>
+                        <p>{{ onderzoek.beperkingen}}</p>
+                        <p>{{onderzoek.datum_vanaf}} || {{onderzoek.datum_tot}}</p>
+                        <p>{{onderzoek.type_onderzoek}}</p>
+                        <p>{{ onderzoek.doelgroep}}</p>
+                        <span class="badge {% if onderzoek.status == 'goedgekeurd' %} bg-success {% elif onderzoek.status == 'afgekeurd' %} bg-danger {% else %} bg-warning {% endif %}"
+                              id="status-{{ onderzoek.onderzoek_id }}">
+                                    {{ onderzoek.status }}
+                                </span>
+                    </div>
+                    <div>
+                        <button class="btn btn-success goedkeuren-btn" data-id="{{ onderzoek.onderzoek_id }}" {% if
+                                onderzoek.status in [
+                        'goedgekeurd', 'afgekeurd'] %}disabled{% endif %}>Goedkeuren</button>
+                        <button class="btn btn-danger afkeuren-btn" data-id="{{ onderzoek.onderzoek_id }}" {% if
+                                onderzoek.status in [
+                        'goedgekeurd', 'afgekeurd'] %}disabled{% endif %}>Afkeuren</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Ervaringsdeskundigen -->
+        <div class="col-md-4">
+            <h2>Ervaringsdeskundigen</h2>
+            <div class="list-group scrollable-section">
+                {% for gebruiker in gebruikers %}
+                <div class="list-group-item d-flex justify-content-between align-items-center"
+                     id="gebruiker-{{ gebruiker.ervaringsdeskundige_id }}">
+                    <div>
+                        <h5>{{ gebruiker.voornaam }} {{ gebruiker.achternaam }}</h5>
+                        <p>Email: {{ gebruiker.email }}</p>
+                        <p>{{ gebruiker.geboortedatum }}</p>
+                        <p>{{gebruiker.naam_voogd}}</p>
+                        <p>{{gebruiker.email_voogd}}</p>
+                        <p>{{gebruiker.telefoon_voogd}}</p>
+                        <span class="badge bg-warning" id="status-gebruiker-{{ gebruiker.ervaringsdeskundige_id }}">In afwachting</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-success gebruiker-goedkeuren-btn"
+                                data-id="{{ gebruiker.ervaringsdeskundige_id }}"
+                                {% if gebruiker.status !='nieuw' %}disabled{% endif %}
+                        >Goedkeuren
+                        </button>
+                        <button class="btn btn-danger gebruiker-afkeuren-btn"
+                                data-id="{{ gebruiker.ervaringsdeskundige_id }}"
+                                {% if gebruiker.status !='nieuw' %}disabled{% endif %}
+                        >Afkeuren
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Organisaties -->
+        <div class="col-md-4">
+            <h2>Organisaties</h2>
+            <div class="list-group scrollable-section">
+                {% for organisatie in organisaties %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>{{ organisatie.naam }}</h5>
+                        <p>Email: {{ organisatie.email }}</p>
+                        <p>Telefoon: {{ organisatie.telefoonnummer }}</p>
+                        <span class="badge bg-warning" id="status-organisatie-{{ organisatie.organisatie_id }}">In afwachting</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-success organisatie-goedkeuren-btn"
+                                data-id="{{ organisatie.organisatie_id }}">Goedkeuren
+                        </button>
+                        <button class="btn btn-danger organisatie-afkeuren-btn"
+                                data-id="{{ organisatie.organisatie_id }}">Afkeuren
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Inschrijvingen -->
+        <div class="col-md-4">
+            <h2>Inschrijvingen</h2>
+            <div class="list-group scrollable-section">
+                {% for inschrijving in inschrijvingen %}
+                <div class="list-group-item d-flex justify-content-between align-items-center"
+                     id="inschrijving-{{ inschrijving.onderzoek_id }}-{{ inschrijving.ervaringsdeskundige_id }}">
+                    <div>
+                        <h5>{{ inschrijving.voornaam }} {{ inschrijving.achternaam }}</h5>
+                        <p>Email: {{ inschrijving.email }}</p>
+                        <p>Geboortedatum: {{ inschrijving.geboortedatum }}</p>
+                        <p>Onderzoek: {{ inschrijving.onderzoek_naam }}</p>
+                        <p>Onderzoek status: <span class="badge {% if inschrijving.onderzoek_status == 'goedgekeurd' %}bg-success{% elif inschrijving.onderzoek_status == 'nieuw' %}bg-warning{% else %}bg-danger{% endif %}">{{ inschrijving.onderzoek_status }}</span></p>
+                        <span class="badge {% if inschrijving.goedgekeurd is none or inschrijving.goedgekeurd == 0 %} bg-warning {% elif inschrijving.goedgekeurd == 1 %} bg-success {% else %} bg-danger {% endif %}"
+                              id="status-inschrijving-{{ inschrijving.onderzoek_id }}-{{ inschrijving.ervaringsdeskundige_id }}">
+                            {% if inschrijving.goedgekeurd is none or inschrijving.goedgekeurd == 0 %} In afwachting {% elif inschrijving.goedgekeurd == 1 %} Goedgekeurd {% else %} Afgekeurd {% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <button class="btn btn-success inschrijving-goedkeuren-btn"
+                                data-onderzoek-id="{{ inschrijving.onderzoek_id }}"
+                                data-ervaringsdeskundige-id="{{ inschrijving.ervaringsdeskundige_id }}"
+                                {% if inschrijving.goedgekeurd == 1 %}disabled{% endif %}>
+                            Goedkeuren
+                        </button>
+                        <button class="btn btn-danger inschrijving-afkeuren-btn"
+                                data-onderzoek-id="{{ inschrijving.onderzoek_id }}"
+                                data-ervaringsdeskundige-id="{{ inschrijving.ervaringsdeskundige_id }}"
+                                {% if inschrijving.goedgekeurd == 1 %}disabled{% endif %}>
+                            Afkeuren
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <p>Geen inschrijvingen gevonden.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".afkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            if (!confirm("weet je zeker dat je wilt verwijderen?")) return;
+
+            let onderzoekId = this.getAttribute("data-id");
+
+            $.ajax({
+                url: "/afkeuren/" + onderzoekId,
+                method: "POST",
+                success: function (data) {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-" + onderzoekId);
+                        statusBadge.textContent = "Afgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-danger");
+                        document.querySelector(".goedkeuren-btn[data-id='" + onderzoekId + "']").disabled = true;
+                        button.disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                },
+                error: function () {
+                    alert("Fout");
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll(".goedkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let onderzoekId = this.getAttribute("data-id");
+
+            fetch("/goedkeuren/" + onderzoekId, {method: "POST"})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-" + onderzoekId);
+                        statusBadge.textContent = "Goedgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-success");
+
+                        document.querySelector(".goedkeuren-btn[data-id='" + onderzoekId + "']").disabled = true;
+                        document.querySelector(".afkeuren-btn[data-id='" + onderzoekId + "']").disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                })
+                .catch(error => alert("Fout"));
+        });
+    });
+
+    document.querySelectorAll(".gebruiker-afkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            if (!confirm("Weet je zeker dat je deze gebruiker wil verwijderen?")) return;
+
+            let gebruikerId = this.getAttribute("data-id");
+
+            $.ajax({
+                url: "/gebruiker-afkeuren/" + gebruikerId,
+                method: "POST",
+                success: function (data) {
+                    if (data.status === "success") {
+                        let gebruikerItem = document.getElementById("gebruiker-" + gebruikerId);
+                        if (gebruikerItem) gebruikerItem.remove();
+                    } else {
+                        alert("Fout");
+                    }
+                },
+                error: function () {
+                    alert("Fout");
+                }
+            });
+        });
+    });
+    document.querySelectorAll(".organisatie-afkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            if (!confirm("Weet je zeker dat je deze organisatie wilt afkeuren?")) return;
+
+            let organisatieId = this.getAttribute("data-id");
+
+            $.ajax({
+                url: "/organisatie-afkeuren/" + organisatieId,
+                method: "POST",
+                success: function (data) {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-organisatie-" + organisatieId);
+                        statusBadge.textContent = "Afgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-danger");
+                        document.querySelector(".organisatie-goedkeuren-btn[data-id='" + organisatieId + "']").disabled = true;
+                        button.disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                },
+                error: function () {
+                    alert("Fout");
+                }
+            });
+        });
+    });
+    document.querySelectorAll(".inschrijving-afkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            if (!confirm("Weet je zeker dat je deze inschrijving wilt afkeuren?")) return;
+
+            let onderzoekId = this.getAttribute("data-onderzoek-id");
+            let ervaringsdeskundigeId = this.getAttribute("data-ervaringsdeskundige-id");
+
+            $.ajax({
+                url: "/inschrijving-afkeuren/" + onderzoekId + "/" + ervaringsdeskundigeId,
+                method: "POST",
+                success: function (data) {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-inschrijving-" + onderzoekId + "-" + ervaringsdeskundigeId);
+                        statusBadge.textContent = "Afgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-danger");
+                        document.querySelector(".inschrijving-goedkeuren-btn[data-onderzoek-id='" + onderzoekId + "'][data-ervaringsdeskundige-id='" + ervaringsdeskundigeId + "']").disabled = true;
+                        button.disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                },
+                error: function () {
+                    alert("Fout");
+                }
+            });
+        });
+    });
+    document.querySelectorAll(".inschrijving-goedkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let onderzoekId = this.getAttribute("data-onderzoek-id");
+            let ervaringsdeskundigeId = this.getAttribute("data-ervaringsdeskundige-id");
+
+            fetch("/inschrijving-goedkeuren/" + onderzoekId + "/" + ervaringsdeskundigeId, {method: "POST"})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-inschrijving-" + onderzoekId + "-" + ervaringsdeskundigeId);
+                        statusBadge.textContent = "Goedgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-success");
+
+                        document.querySelector(".inschrijving-goedkeuren-btn[data-onderzoek-id='" + onderzoekId + "'][data-ervaringsdeskundige-id='" + ervaringsdeskundigeId + "']").disabled = true;
+                        document.querySelector(".inschrijving-afkeuren-btn[data-onderzoek-id='" + onderzoekId + "'][data-ervaringsdeskundige-id='" + ervaringsdeskundigeId + "']").disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                })
+                .catch(error => alert("Fout"));
+        });
+    });
+
+    document.querySelectorAll(".gebruiker-goedkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let gebruikerId = this.getAttribute("data-id");
+
+            fetch("/gebruiker-goedkeuren/" + gebruikerId, {method: "POST"})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-gebruiker-" + gebruikerId);
+                        statusBadge.textContent = "Goedgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-success");
+
+                        document.querySelector(".gebruiker-goedkeuren-btn[data-id='" + gebruikerId + "']").disabled = true;
+                        document.querySelector(".gebruiker-afkeuren-btn[data-id='" + gebruikerId + "']").disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                })
+                .catch(error => alert("Fout"));
+        });
+    });
+
+    document.querySelectorAll(".organisatie-goedkeuren-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let organisatieId = this.getAttribute("data-id");
+
+            fetch("/organisatie-goedkeuren/" + organisatieId, {method: "POST"})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        let statusBadge = document.getElementById("status-organisatie-" + organisatieId);
+                        statusBadge.textContent = "Goedgekeurd";
+                        statusBadge.classList.remove("bg-warning");
+                        statusBadge.classList.add("bg-success");
+
+                        document.querySelector(".organisatie-goedkeuren-btn[data-id='" + organisatieId + "']").disabled = true;
+                        document.querySelector(".organisatie-afkeuren-btn[data-id='" + organisatieId + "']").disabled = true;
+                    } else {
+                        alert("Fout");
+                    }
+                })
+                .catch(error => alert("Fout"));
+        });
+    });
+});
+</script>
+</body>
+</html>
